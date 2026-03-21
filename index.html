@@ -1,1 +1,135 @@
-<\!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>侍が宅配をするアクションゲーム</title><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Noto Sans JP',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem}h1{font-size:2.5rem;margin-bottom:.5rem}.sub{color:#94a3b8;margin-bottom:2rem}.badge{display:inline-block;padding:.4rem 1rem;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.3);border-radius:999px;color:#38bdf8;font-size:.85rem;margin-bottom:1.5rem}.desc{max-width:400px;color:#94a3b8;line-height:1.8}.wip{margin-top:2rem;padding:1rem 2rem;background:rgba(255,255,255,.05);border-radius:8px;font-size:.85rem;color:#64748b}</style></head><body><div style="font-size:4rem;margin-bottom:1rem">🚧</div><h1>⚔ 侍デリバリー 侍が宅配をするアクションゲーム</h1><p class="sub">samurai-delivery</p><div class="badge">開発中</div><p class="desc">このアプリは現在開発中です。もうすぐ遊べるようになります！</p><div class="wip">🛠 Under Construction — Coming Soon</div></body></html>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>サムライデリバリー</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:linear-gradient(135deg,#1a0a00,#2a1a10,#1a0a00);color:#e2e8f0;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:.5rem;overflow:hidden}
+h1{font-size:1.4rem;color:#f59e0b;margin:.3rem 0;text-shadow:0 0 10px rgba(245,158,11,.3)}
+.hud{display:flex;gap:1rem;font-size:.8rem;color:#fbbf24;margin:.3rem 0;flex-wrap:wrap;justify-content:center}
+.hud span{background:rgba(245,158,11,.1);padding:.2rem .6rem;border-radius:8px;border:1px solid rgba(245,158,11,.15)}
+.game-area{position:relative;width:min(400px,95vw);height:min(400px,70vh);background:rgba(0,0,0,.3);border-radius:12px;border:2px solid rgba(245,158,11,.2);overflow:hidden;touch-action:none}
+.cell{position:absolute;display:flex;align-items:center;justify-content:center;font-size:1.5rem;transition:left .15s ease,top .15s ease}
+.quest-panel{width:min(400px,95vw);background:rgba(255,255,255,.04);border-radius:12px;padding:.8rem;margin:.5rem 0;border:1px solid rgba(245,158,11,.1)}
+.quest-title{font-size:.8rem;font-weight:bold;color:#f59e0b;margin-bottom:.3rem}
+.quest-info{font-size:.75rem;color:#94a3b8;line-height:1.5}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem;width:180px;margin:.5rem 0}
+.ctrl-btn{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.2);color:#fbbf24;width:55px;height:55px;border-radius:10px;cursor:pointer;font-size:1.2rem;display:flex;align-items:center;justify-content:center;transition:all .1s;user-select:none;-webkit-user-select:none}
+.ctrl-btn:active{background:rgba(245,158,11,.3);transform:scale(.9)}
+.empty-cell{visibility:hidden}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;z-index:10}
+.overlay-box{background:linear-gradient(135deg,#1a0a00,#2a1a10);border:2px solid #f59e0b;border-radius:16px;padding:1.5rem;text-align:center;max-width:320px;animation:scaleIn .3s}
+@keyframes scaleIn{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+.overlay-box h2{color:#f59e0b;margin-bottom:.5rem}
+.overlay-box p{color:#94a3b8;font-size:.85rem;margin:.3rem 0}
+.btn{background:linear-gradient(135deg,#92400e,#f59e0b);border:none;color:#1a0a00;padding:.5rem 1.5rem;border-radius:10px;cursor:pointer;font-weight:bold;font-size:.85rem;margin-top:.5rem;transition:all .2s}
+.btn:hover{transform:translateY(-2px)}
+.timer-bar{width:100%;height:6px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;margin:.3rem 0}
+.timer-fill{height:100%;background:linear-gradient(90deg,#ef4444,#f59e0b,#22c55e);border-radius:3px;transition:width .3s}
+</style>
+</head>
+<body>
+<h1>サムライデリバリー</h1>
+<div class="hud">
+  <span>報酬: <b id="gold">0</b>両</span>
+  <span>配達: <b id="deliveries">0</b></span>
+  <span>残り: <b id="timer">30</b>秒</span>
+</div>
+<div class="timer-bar"><div class="timer-fill" id="timerBar" style="width:100%"></div></div>
+<div class="game-area" id="gameArea"></div>
+<div class="quest-panel">
+  <div class="quest-title" id="questTitle">配達依頼</div>
+  <div class="quest-info" id="questInfo">開始ボタンを押して配達を始めよう！</div>
+</div>
+<div class="controls">
+  <div class="empty-cell ctrl-btn"></div>
+  <button class="ctrl-btn" onclick="move(0,-1)">↑</button>
+  <div class="empty-cell ctrl-btn"></div>
+  <button class="ctrl-btn" onclick="move(-1,0)">←</button>
+  <button class="ctrl-btn" onclick="move(0,0)" style="font-size:.7rem">斬</button>
+  <button class="ctrl-btn" onclick="move(1,0)">→</button>
+  <div class="empty-cell ctrl-btn"></div>
+  <button class="ctrl-btn" onclick="move(0,1)">↓</button>
+  <div class="empty-cell ctrl-btn"></div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="overlay-box">
+    <div style="font-size:3rem">⚔️</div>
+    <h2>サムライデリバリー</h2>
+    <p>矢印キーまたはボタンで侍を操作。<br>📦を拾って🏯に届けよう！<br>障害物を「斬」で切り払え！<br>制限時間内にたくさん配達せよ！</p>
+    <button class="btn" onclick="startGame()">出陣！</button>
+  </div>
+</div>
+<script>
+const COLS=10,ROWS=10;
+let cellW,cellH,player,packages=[],goal=null,obstacles=[],enemies=[],gold=0,deliveries=0,timeLeft=30,timerInterval=null,hasPackage=false,gameRunning=false,slashCooldown=false;
+const OBSTACLE_TYPES=['🪨','🌳','🏠'];
+const ENEMY_TYPES=['👹','🥷','🐗'];
+const QUEST_NAMES=['団子','手紙','刀','着物','薬','巻物','お茶','金貨'];
+function resize(){const area=document.getElementById('gameArea');cellW=area.clientWidth/COLS;cellH=area.clientHeight/ROWS}
+function randInt(n){return Math.floor(Math.random()*n)}
+function isFree(x,y){if(x<0||x>=COLS||y<0||y>=ROWS)return false;if(player&&player.x===x&&player.y===y)return false;if(obstacles.some(o=>o.x===x&&o.y===y))return false;if(packages.some(p=>p.x===x&&p.y===y))return false;if(goal&&goal.x===x&&goal.y===y)return false;if(enemies.some(e=>e.x===x&&e.y===y))return false;return true}
+function randFree(){let x,y,tries=0;do{x=randInt(COLS);y=randInt(ROWS);tries++}while(!isFree(x,y)&&tries<100);return{x,y}}
+function spawnLevel(){obstacles=[];enemies=[];packages=[];
+  for(let i=0;i<8+deliveries*2;i++){const p=randFree();obstacles.push({...p,emoji:OBSTACLE_TYPES[randInt(OBSTACLE_TYPES.length)]})}
+  for(let i=0;i<Math.min(3,1+Math.floor(deliveries/2));i++){const p=randFree();enemies.push({...p,emoji:ENEMY_TYPES[randInt(ENEMY_TYPES.length)],dir:randInt(4)})}
+  const pp=randFree();packages=[{...pp}];
+  const gp=randFree();goal={...gp};hasPackage=false;
+  const qn=QUEST_NAMES[randInt(QUEST_NAMES.length)];
+  document.getElementById('questTitle').textContent=`📦 ${qn}を届けよ！`;
+  document.getElementById('questInfo').textContent=`📦を拾って🏯まで届けろ！報酬: ${100+deliveries*50}両`;
+}
+function renderGame(){resize();const area=document.getElementById('gameArea');let html='';
+  obstacles.forEach(o=>{html+=`<div class="cell" style="left:${o.x*cellW}px;top:${o.y*cellH}px;width:${cellW}px;height:${cellH}px">${o.emoji}</div>`});
+  enemies.forEach(e=>{html+=`<div class="cell" style="left:${e.x*cellW}px;top:${e.y*cellH}px;width:${cellW}px;height:${cellH}px">${e.emoji}</div>`});
+  if(!hasPackage)packages.forEach(p=>{html+=`<div class="cell" style="left:${p.x*cellW}px;top:${p.y*cellH}px;width:${cellW}px;height:${cellH}px">📦</div>`});
+  if(goal)html+=`<div class="cell" style="left:${goal.x*cellW}px;top:${goal.y*cellH}px;width:${cellW}px;height:${cellH}px">🏯</div>`;
+  html+=`<div class="cell" style="left:${player.x*cellW}px;top:${player.y*cellH}px;width:${cellW}px;height:${cellH}px;z-index:5">${hasPackage?'🏃':'⚔️'}</div>`;
+  area.innerHTML=html;
+  document.getElementById('gold').textContent=gold;document.getElementById('deliveries').textContent=deliveries;
+  document.getElementById('timer').textContent=timeLeft;document.getElementById('timerBar').style.width=(timeLeft/30*100)+'%'}
+function move(dx,dy){
+  if(!gameRunning)return;
+  if(dx===0&&dy===0){slash();return}
+  const nx=player.x+dx,ny=player.y+dy;
+  if(nx<0||nx>=COLS||ny<0||ny>=ROWS)return;
+  if(obstacles.some(o=>o.x===nx&&o.y===ny))return;
+  const ei=enemies.findIndex(e=>e.x===nx&&e.y===ny);
+  if(ei>=0)return;
+  player.x=nx;player.y=ny;
+  if(!hasPackage&&packages.some(p=>p.x===nx&&p.y===ny)){hasPackage=true;packages=[];document.getElementById('questInfo').textContent='📦 拾った！🏯へ届けろ！'}
+  if(hasPackage&&goal&&goal.x===nx&&goal.y===ny){const reward=100+deliveries*50;gold+=reward;deliveries++;timeLeft=Math.min(30,timeLeft+10);hasPackage=false;spawnLevel()}
+  renderGame()}
+function slash(){
+  if(slashCooldown)return;slashCooldown=true;setTimeout(()=>slashCooldown=false,500);
+  const dirs=[{x:0,y:-1},{x:1,y:0},{x:0,y:1},{x:-1,y:0}];
+  dirs.forEach(d=>{const tx=player.x+d.x,ty=player.y+d.y;
+    obstacles=obstacles.filter(o=>!(o.x===tx&&o.y===ty));
+    enemies=enemies.filter(e=>{if(e.x===tx&&e.y===ty){gold+=30;return false}return true})});
+  renderGame()}
+function moveEnemies(){
+  const dirs=[{x:0,y:-1},{x:1,y:0},{x:0,y:1},{x:-1,y:0}];
+  enemies.forEach(e=>{if(Math.random()<.4){e.dir=randInt(4)}
+    const d=dirs[e.dir];const nx=e.x+d.x,ny=e.y+d.y;
+    if(nx>=0&&nx<COLS&&ny>=0&&ny<ROWS&&!obstacles.some(o=>o.x===nx&&o.y===ny)&&!enemies.some(o=>o!==e&&o.x===nx&&o.y===ny)){e.x=nx;e.y=ny}
+    if(e.x===player.x&&e.y===player.y){timeLeft=Math.max(0,timeLeft-5);document.getElementById('questInfo').textContent='💥 敵に当たった！ -5秒！'}});
+  renderGame()}
+function tick(){timeLeft--;if(timeLeft<=0){endGame()}renderGame()}
+function startGame(){document.getElementById('overlay').style.display='none';gold=0;deliveries=0;timeLeft=30;gameRunning=true;
+  player={x:0,y:0};spawnLevel();renderGame();
+  timerInterval=setInterval(()=>{tick();if(gameRunning&&timeLeft%2===0)moveEnemies()},1000)}
+function endGame(){gameRunning=false;clearInterval(timerInterval);
+  document.getElementById('overlay').innerHTML=`<div class="overlay-box"><div style="font-size:3rem">🏆</div><h2>任務完了</h2><p>配達数: ${deliveries}件</p><p>獲得報酬: ${gold}両</p><p style="margin-top:.5rem;font-size:.7rem;color:#64748b">${deliveries>=5?'見事な働き！一流の配達侍だ！':deliveries>=3?'なかなかの腕前だ。':'修行が必要だな。'}</p><button class="btn" onclick="startGame()">再出陣</button></div>`;
+  document.getElementById('overlay').style.display='flex'}
+document.addEventListener('keydown',e=>{const map={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+  if(map[e.key]){e.preventDefault();move(...map[e.key])}if(e.key===' '||e.key==='z'){e.preventDefault();move(0,0)}});
+let touchStartX,touchStartY;
+document.getElementById('gameArea').addEventListener('touchstart',e=>{touchStartX=e.touches[0].clientX;touchStartY=e.touches[0].clientY},{passive:true});
+document.getElementById('gameArea').addEventListener('touchend',e=>{if(!touchStartX)return;const dx=e.changedTouches[0].clientX-touchStartX;const dy=e.changedTouches[0].clientY-touchStartY;
+  if(Math.abs(dx)<10&&Math.abs(dy)<10){move(0,0);return}
+  if(Math.abs(dx)>Math.abs(dy)){move(dx>0?1:-1,0)}else{move(0,dy>0?1:-1)}},{passive:true});
+</script>
+</body>
+</html>
